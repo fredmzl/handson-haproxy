@@ -1,0 +1,29 @@
+services:
+  webserver1:
+    image: nginxdemos/hello
+    networks:
+      - webnet
+
+  webserver2:
+    image: nginxdemos/hello
+    networks:
+      - webnet
+
+  haproxy:
+    image: haproxy:3.3.2
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+      - 8080:80
+    depends_on:
+      - webserver1
+  #     - webserver2
+    restart: always
+    networks:
+      - webnet
+      - default
+
+networks:
+  webnet:
+    driver: bridge
+    internal: true

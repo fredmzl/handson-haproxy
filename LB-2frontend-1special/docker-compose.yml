@@ -1,0 +1,31 @@
+services:
+  webserver1:
+    image: nginxdemos/hello
+
+  webserver2:
+    image: nginxdemos/hello
+  
+  webserver3:
+    image: nginxdemos/hello
+
+  special-webserver:
+    image: nginxdemos/hello
+
+  special-webserver2:
+    image: nginxdemos/hello
+  
+  by-url-webserver:
+    image: nginxdemos/hello
+
+  by-url-webserver2:
+    image: nginxdemos/hello
+
+  haproxy:
+    image: haproxy:3.3.2
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+      - 8080:80
+      - 8081:81
+      - 8090:8090
+    restart: always

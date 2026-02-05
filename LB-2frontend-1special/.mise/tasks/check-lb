@@ -1,0 +1,59 @@
+#!/bin/bash
+
+# Send requests at 1s intervals
+# for i in $(seq 1 100); do
+#   curl -s http://localhost:8080 > /dev/null
+#   sleep 0.25
+# done
+
+# function to send randomly requests to localhost:8080, localhost:8081 
+# or localhost:8080/by-url or localhost:8081/by-url 
+# or localhost:8080/pict.jpg or localhost:8081/pict.png
+# and echo http code received and which server was called
+send_random_request() {
+    local rand=$((RANDOM % 2))
+    local url=""
+    local response=""
+    
+    case $rand in
+    0)
+        url="http://localhost:8080"
+        response=$(curl -s -w "\n%{http_code}" "$url")
+        ;;
+    1)
+        url="http://localhost:8081"
+        response=$(curl -s -w "\n%{http_code}" "$url")
+        ;;
+    # 2)
+    #     url="http://localhost:8080/by-url"
+    #     response=$(curl -s -w "\n%{http_code}" "$url")
+    #     ;;
+    # 3)
+    #     url="http://localhost:8081/by-url"
+    #     response=$(curl -s -w "\n%{http_code}" "$url")
+    #     ;;
+    # 4)
+    #     local pict_rand=$((RANDOM % 2))
+    #     if [ $pict_rand -eq 0 ]; then
+    #         url="http://localhost:8080/pict.jpg"
+    #     else
+    #         url="http://localhost:8081/pict.png"
+    #     fi
+    #     response=$(curl -s -w "\n%{http_code}" "$url")
+    #     ;;
+    esac
+
+    HTTP_CODE=$(echo "$response" | tail -1)
+    SERVER_INFO=$(echo "$response" | grep -oP 'Server&nbsp;address:</span> <span>\K[^<]+' | head -1)
+    
+    if [ -n "$SERVER_INFO" ]; then
+        echo $(date) "[$url] → HTTP $HTTP_CODE → Server: $SERVER_INFO"
+    else
+        echo $(date) "[$url] → HTTP $HTTP_CODE"
+    fi
+}
+
+for i in $(seq 1 100000); do
+    send_random_request
+    sleep 0.5
+done
